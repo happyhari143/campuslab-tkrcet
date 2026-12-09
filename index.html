@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusLab | TKRCET</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <div>
+            <h2>CampusLab</h2>
+            <small>TKR COLLEGE OF ENGINEERING</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#labs">Laboratories</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <a href="#labs" class="nav-btn">Explore Labs</a>
+</header>
+
+<main>
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="tag">ECE DEPARTMENT</span>
+        <h1>Explore. Experiment.<br><span>Innovate.</span></h1>
+        <p>
+            Your digital destination for electronics laboratories,
+            practical experiments and virtual learning.
+        </p>
+        <a href="#labs" class="primary-btn">Explore Laboratories →</a>
+    </div>
+
+    <div class="hero-card">
+        <div class="chip">ECE</div>
+        <h2>Electronics & Communication</h2>
+        <p>Learn through practical experience.</p>
+        <div class="circuit">⌁ ── ● ── ⌁</div>
+    </div>
+</section>
+
+<section class="stats">
+    <div><h2>ECE</h2><p>Department</p></div>
+    <div><h2>Labs</h2><p>Laboratory directory</p></div>
+    <div><h2>Practical</h2><p>Learning resources</p></div>
+</section>
+
+<section class="section" id="labs">
+    <div class="section-heading">
+        <span class="tag">DISCOVER</span>
+        <h2>ECE Laboratories</h2>
+        <p>Explore the laboratories and their facilities.</p>
+    </div>
+
+    <div class="search-area">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search laboratories..."
+        >
+    </div>
+
+    <div class="filters">
+        <button class="filter active" data-filter="all">All Labs</button>
+        <button class="filter" data-filter="electronics">Electronics</button>
+        <button class="filter" data-filter="communication">Communication</button>
+        <button class="filter" data-filter="computer">Computer</button>
+    </div>
+
+    <div class="lab-grid" id="labGrid">
+
+        <article class="lab-card" data-category="electronics">
+            <div class="lab-icon">🔌</div>
+            <span class="lab-type">Electronics</span>
+            <h3>Analog Electronics Lab</h3>
+            <p>Study electronic circuits, amplifiers and semiconductor devices.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+        <article class="lab-card" data-category="electronics">
+            <div class="lab-icon">💻</div>
+            <span class="lab-type">Electronics</span>
+            <h3>Digital Electronics Lab</h3>
+            <p>Explore logic gates, flip-flops, counters and digital circuits.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+        <article class="lab-card" data-category="computer">
+            <div class="lab-icon">🖥️</div>
+            <span class="lab-type">Computer</span>
+            <h3>Microprocessor Lab</h3>
+            <p>Learn microprocessor architecture and programming concepts.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+        <article class="lab-card" data-category="communication">
+            <div class="lab-icon">📡</div>
+            <span class="lab-type">Communication</span>
+            <h3>Communication Systems Lab</h3>
+            <p>Understand modulation, demodulation and communication systems.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+        <article class="lab-card" data-category="electronics">
+            <div class="lab-icon">🔬</div>
+            <span class="lab-type">Electronics</span>
+            <h3>VLSI Lab</h3>
+            <p>Explore digital design, logic synthesis and chip design concepts.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+        <article class="lab-card" data-category="communication">
+            <div class="lab-icon">📶</div>
+            <span class="lab-type">Communication</span>
+            <h3>DSP Lab</h3>
+            <p>Learn digital signal processing, filters and signal analysis.</p>
+            <a href="#experiments">Explore experiments →</a>
+        </article>
+
+    </div>
+
+    <p id="noResults" class="no-results" hidden>
+        No matching laboratories found.
+    </p>
+</section>
+
+<section class="experiment-section" id="experiments">
+    <div class="section-heading">
+        <span class="tag">PRACTICAL LEARNING</span>
+        <h2>Virtual Laboratory</h2>
+        <p>Build your understanding through interactive learning.</p>
+    </div>
+
+    <div class="experiment-grid">
+        <div class="experiment-card">
+            <span>01</span>
+            <h3>Logic Gates</h3>
+            <p>Understand AND, OR, NOT and universal gates.</p>
+        </div>
+
+        <div class="experiment-card">
+            <span>02</span>
+            <h3>Ohm's Law</h3>
+            <p>Explore the relationship between voltage, current and resistance.</p>
+        </div>
+
+        <div class="experiment-card">
+            <span>03</span>
+            <h3>Signal Modulation</h3>
+            <p>Learn the fundamentals of analog modulation.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="about">
+    <h2>Learning Beyond the Classroom</h2>
+    <p>
+        CampusLab is a proposed digital laboratory portal
+        designed for students and faculty of TKRCET.
+    </p>
+</section>
+</main>
+
+<footer>
+    <h3>CampusLab | TKRCET</h3>
+    <p>Explore. Experiment. Innovate.</p>
+    <small>Student project – 2026</small>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
