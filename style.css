@@ -1,0 +1,412 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f9fc;
+    color: #17243a;
+    line-height: 1.6;
+}
+
+.navbar {
+    min-height: 80px;
+    padding: 15px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    gap: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-size: 30px;
+}
+
+.logo h2 {
+    font-size: 22px;
+    color: #173c68;
+}
+
+.logo small {
+    font-size: 9px;
+    color: #75849a;
+    letter-spacing: 1px;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #42516a;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #2563eb;
+}
+
+.nav-btn, .primary-btn {
+    background: #2463d5;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    display: inline-block;
+    font-weight: bold;
+}
+
+.hero {
+    padding: 90px 8%;
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    background: linear-gradient(120deg, #102e52, #1d5590);
+    color: white;
+}
+
+.hero-content {
+    max-width: 570px;
+}
+
+.tag {
+    color: #3272d9;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero .tag {
+    color: #a9d4ff;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.15;
+    margin: 20px 0;
+}
+
+.hero h1 span {
+    color: #65c8ff;
+}
+
+.hero p {
+    color: #d4e2f2;
+    margin-bottom: 28px;
+    max-width: 480px;
+}
+
+.primary-btn {
+    background: #ffffff;
+    color: #16477c;
+}
+
+.hero-card {
+    width: 300px;
+    padding: 35px;
+    border: 1px solid #ffffff45;
+    border-radius: 18px;
+    background: #ffffff12;
+    backdrop-filter: blur(8px);
+}
+
+.hero-card h2 {
+    margin: 18px 0 10px;
+}
+
+.hero-card p {
+    margin: 0;
+}
+
+.chip {
+    background: #65c8ff;
+    color: #10365d;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.circuit {
+    font-size: 30px;
+    margin-top: 25px;
+    color: #75d7ff;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+    padding: 35px 15px;
+    background: white;
+    text-align: center;
+}
+
+.stats h2 {
+    color: #2463d5;
+}
+
+.stats p {
+    color: #77849a;
+    font-size: 13px;
+}
+
+.section {
+    padding: 75px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-heading h2 {
+    font-size: 32px;
+    margin: 8px 0;
+}
+
+.section-heading p {
+    color: #78869b;
+}
+
+.search-area {
+    max-width: 600px;
+    margin: 0 auto 20px;
+}
+
+.search-area input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #d9e0eb;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.search-area input:focus {
+    border-color: #2463d5;
+}
+
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 35px;
+}
+
+.filter {
+    border: 1px solid #dce3ed;
+    background: white;
+    color: #42516a;
+    padding: 10px 17px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.filter.active, .filter:hover {
+    background: #2463d5;
+    color: white;
+    border-color: #2463d5;
+}
+
+.lab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.lab-card {
+    background: white;
+    border: 1px solid #e6ebf2;
+    border-radius: 12px;
+    padding: 25px;
+    transition: 0.25s;
+}
+
+.lab-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px #1c355512;
+}
+
+.lab-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.lab-type {
+    font-size: 11px;
+    color: #2463d5;
+    background: #eaf1ff;
+    padding: 5px 10px;
+    border-radius: 15px;
+}
+
+.lab-card h3 {
+    margin: 17px 0 10px;
+    font-size: 19px;
+}
+
+.lab-card p {
+    color: #758197;
+    font-size: 14px;
+    min-height: 65px;
+}
+
+.lab-card a {
+    display: inline-block;
+    margin-top: 18px;
+    color: #2463d5;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.no-results {
+    text-align: center;
+    color: #758197;
+    padding: 25px;
+}
+
+.experiment-section {
+    background: #edf3fa;
+    padding: 75px 8%;
+}
+
+.experiment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.experiment-card {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.experiment-card span {
+    color: #2463d5;
+    font-weight: bold;
+}
+
+.experiment-card h3 {
+    margin: 12px 0;
+}
+
+.experiment-card p {
+    color: #758197;
+    font-size: 14px;
+}
+
+.about {
+    padding: 65px 8%;
+    text-align: center;
+    background: white;
+}
+
+.about p {
+    max-width: 600px;
+    margin: 12px auto;
+    color: #758197;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    background: #102e52;
+    color: white;
+}
+
+footer p, footer small {
+    color: #c1d2e6;
+}
+
+@media (max-width: 850px) {
+    .navbar {
+        flex-wrap: wrap;
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hero-card {
+        width: 100%;
+    }
+
+    .lab-grid, .experiment-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stats {
+        gap: 35px;
+    }
+}
+
+@media (max-width: 550px) {
+    .navbar {
+        padding: 15px 5%;
+    }
+
+    nav {
+        gap: 13px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .nav-btn {
+        display: none;
+    }
+
+    .hero {
+        padding: 65px 7%;
+    }
+
+    .section, .experiment-section {
+        padding: 55px 6%;
+    }
+
+    .lab-grid, .experiment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .section-heading h2 {
+        font-size: 26px;
+    }
+}
