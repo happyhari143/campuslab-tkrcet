@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TKRCET Labs</title>
+<meta name="claude:search" content="A labs portal for an engineering college. Students sign in with a roll number, then browse laboratories by department, see equipment, experiments, in-charge and weekly timings. Similar to a college lab directory or student portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f4;--surface:#ffffff;--ink:#16222b;--muted:#5b6872;--line:#d9ded8;--brand:#0f4c5c;--brand-ink:#ffffff;--mark:#f2b705;--mark-ink:#16222b;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--surface:#18232a;--ink:#eaf0f2;--muted:#9fb0b9;--line:#2b3a43;--brand:#7cc4d4;--brand-ink:#0b1a20;--mark:#f2b705;--mark-ink:#16222b;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181d;--surface:#18232a;--ink:#eaf0f2;--muted:#9fb0b9;--line:#2b3a43;--brand:#7cc4d4;--brand-ink:#0b1a20;--err:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Source Sans 3",sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{background:var(--brand);color:var(--brand-ink);padding:clamp(28px,6vw,72px);display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.login-art h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:800;letter-spacing:-.02em}
+.login-art p{max-width:30ch;margin:16px 0 0;opacity:.9}
+.bench{position:absolute;inset:0 0 auto 0;height:60%;opacity:.18;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 36px),repeating-linear-gradient(0deg,currentColor 0 2px,transparent 2px 36px)}
+.login-form{display:flex;align-items:center;justify-content:center;padding:32px}
+.card{width:100%;max-width:380px}
+.card h2{font-size:1.8rem;margin-bottom:6px}
+.card p.sub{color:var(--muted);margin:0 0 22px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface)}
+.btn{display:inline-block;border:0;border-radius:6px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--brand);color:var(--brand-ink)}
+.btn.full{width:100%;margin-top:22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.err{color:var(--err);min-height:1.4em;margin:10px 0 0;font-size:.95rem}
+.note{margin-top:18px;font-size:.9rem;color:var(--muted)}
+
+/* app */
+header.top{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px clamp(16px,4vw,48px);background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.demo{background:var(--mark);color:var(--mark-ink);text-align:center;padding:8px 16px;font-weight:600;font-size:.95rem}
+.brand{font:800 1.3rem "Bricolage Grotesque",sans-serif}
+.brand span{background:var(--mark);color:var(--mark-ink);padding:0 6px;border-radius:3px}
+.who{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.95rem}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,48px) 64px}
+.hello h2{font-size:clamp(1.9rem,4vw,2.8rem)}
+.hello p{color:var(--muted);margin:8px 0 0}
+.today{margin:28px 0;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--mark);border-radius:6px}
+.today h3{font-size:1.15rem;margin-bottom:8px}
+.today ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.today li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 20px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.search{margin-left:auto;max-width:240px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.lab>button{all:unset;box-sizing:border-box;display:block;width:100%;padding:18px 20px;cursor:pointer}
+.lab>button:focus-visible{outline:3px solid var(--mark);outline-offset:-3px;border-radius:8px}
+.lab .dept{font-weight:600;color:var(--brand);font-size:.9rem}
+.lab h3{font-size:1.25rem;margin:4px 0 6px}
+.lab .meta{color:var(--muted);font-size:.95rem}
+.detail{padding:0 20px 18px;border-top:1px dashed var(--line);margin-top:0}
+.detail h4{margin:14px 0 4px;font-size:1rem}
+.detail ul{margin:0;padding-left:20px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.back{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;padding:0;margin:0 0 14px}
+.exlist{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.exlist button{all:unset;box-sizing:border-box;display:flex;gap:14px;width:100%;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.exlist button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.exlist .n{font-weight:800;color:var(--brand);min-width:2ch}
+.exlist .soon{color:var(--muted);font-size:.9rem;margin-left:auto}
+.sec{margin-top:22px}.sec h3{font-size:1.1rem;margin-bottom:8px}
+pre{margin:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+pre.out{border-left:6px solid var(--mark)}
+.grp{margin:30px 0 0;font-size:1.1rem}
+.nt{margin-top:22px;padding:12px 16px;border-left:6px solid var(--err);background:var(--surface);border-radius:6px}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+footer{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 40px;color:var(--muted);font-size:.9rem}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login-art{min-height:34vh}.search{margin-left:0;max-width:none;width:100%}.who span{display:none}}
+</style>
+</head>
+<body>
+<div class="demo" role="note">Demo version: sample data only, and sign-in is not connected to the college portal.</div>
+
+<section class="login" id="loginView">
+  <div class="login-art">
+    <div class="bench" aria-hidden="true"></div>
+    <h1>TKRCET<br>Labs</h1>
+    <p>Find your lab, check what’s on the bench, and see when your batch is in.</p>
+  </div>
+  <div class="login-form">
+    <div class="card">
+      <h2>Student sign in</h2>
+      <p class="sub">Use your college roll number.</p>
+      <div>
+        <label for="roll">Roll number</label>
+        <input id="roll" autocomplete="username" placeholder="e.g. 22K91A0512" autocapitalize="characters">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password">
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn full" id="signIn" type="button">Sign in</button>
+      </div>
+      <p class="note">Demo mode: this page checks the format only and does not connect to the academic portal yet.</p>
+    </div>
+  </div>
+</section>
+
+<div id="appView" hidden>
+  <header class="top">
+    <div style="display:flex;align-items:center;gap:12px"><button class="btn ghost" id="hdrBack" type="button" hidden>← Back</button><div class="brand"><span>TKR</span>CET Labs</div></div>
+    <div class="who"><span id="whoRoll"></span><button class="btn ghost" id="signOut" type="button">Sign out</button></div>
+  </header>
+  <main id="main"></main>
+  <footer>The MPMC lab is taken from the ECE department lab manual (R-20). The other labs are still sample content.</footer>
+</div>
+
+<script>
+const DEPTS={CSE:"Computer Science",ECE:"Electronics & Communication",EEE:"Electrical & Electronics",MECH:"Mechanical",CIVIL:"Civil"};
+const LABS=[
+{id:1,dept:"CSE",name:"Programming & Data Structures Lab",ex:[
+ {t:"Factorial using recursion",aim:"Write a Python program to find the factorial of a number using recursion.",code:"def fact(n):\n    return 1 if n <= 1 else n * fact(n - 1)\n\nprint(fact(5))",out:"120"},
+ {t:"Bubble sort",aim:"Sort a list of numbers in ascending order using bubble sort.",code:"a = [64, 25, 12, 22, 11]\nfor i in range(len(a)):\n    for j in range(len(a) - i - 1):\n        if a[j] > a[j + 1]:\n            a[j], a[j + 1] = a[j + 1], a[j]\nprint(a)",out:"[11, 12, 22, 25, 64]"},
+ {t:"Binary search"}]},
+{id:2,dept:"CSE",name:"Database Management Lab",ex:[
+ {t:"Create a table and insert rows",aim:"Create a STUDENT table and insert records.",code:"CREATE TABLE student (\n  roll VARCHAR(10) PRIMARY KEY,\n  name VARCHAR(30),\n  marks INT\n);\nINSERT INTO student VALUES ('22K91A0501','Anil',82),('22K91A0502','Sita',91);\nSELECT * FROM student;",out:"roll        | name | marks\n22K91A0501  | Anil | 82\n22K91A0502  | Sita | 91"},
+ {t:"Joins"},{t:"PL/SQL procedures"}]},
+{id:3,dept:"CSE",name:"Computer Networks Lab",ex:[{t:"Subnetting"},{t:"Socket programming"},{t:"Packet capture with Wireshark"}]},
+{id:6,dept:"EEE",name:"Electrical Machines Lab",ex:[{t:"OCC of a DC generator"},{t:"Swinburne’s test"},{t:"Transformer efficiency"}]},
+{id:7,dept:"MECH",name:"CAD/CAM Lab",ex:[{t:"2D drafting"},{t:"3D modelling"},{t:"CNC part programming"}]},
+{id:8,dept:"CIVIL",name:"Surveying Lab",ex:[{t:"Chain surveying"},{t:"Theodolite traverse"},{t:"Contouring"}]}
+];
+const A86="8086 trainer kit with power supply",MA="MASM 5.1",KEIL="Keil µVision 5",K51="8051 trainer kit with power supply and keyboard",ARM="ARM7 kit with power supply, FRC cables, RS-232 cable. Software: Keil µVision 4, Flash Magic";
+const E=(g,t,aim,app,code,out,res,note)=>({g,t,aim,app,code,out,res,note});
+const LONG="The full program listing is long. Use the printed lab manual for the source code.";
+const MPMC={id:9,dept:"ECE",name:"Microprocessors & Microcontrollers Lab (MPMC)",ex:[
+E("8086 trainer kit: 16-bit arithmetic","1(a). Immediate addressing: add and subtract","Basic 16-bit arithmetic programs in immediate, direct and indirect addressing modes using the 8086 kit.",A86,`; Addition
+MOV AX,8844H
+ADD AX,2211H
+INT A5
+
+; Subtraction
+MOV AX,8844H
+SUB AX,2211H
+INT A5`,"Addition: AX = AA55H\nSubtraction: AX = 6633H","16-bit arithmetic performed in immediate mode."),
+E("8086 trainer kit: 16-bit arithmetic","1(a). Register addressing: add, subtract, multiply, divide","Perform 16-bit arithmetic using register addressing.",A86,`; ADD (use SUB AX,BX for subtraction)
+MOV AX,8844H
+MOV BX,2211H
+ADD AX,BX
+INT A5
+
+; MUL
+MOV DX,0000H
+MOV AX,8844H
+MOV BX,2211H
+MUL BX
+INT A5
+
+; DIV
+MOV DX,0000H
+MOV AX,8855H
+MOV BX,2211H
+DIV BX
+INT A5`,"ADD: AX = AA55H\nSUB: AX = 6633H\nMUL: DX = 1222H, AX = 1484H\nDIV: AX = 0004H (quotient), DX = 0011H (remainder)","16-bit arithmetic performed in register mode."),
+E("8086 trainer kit: 16-bit arithmetic","1(a). Direct addressing: add, subtract, multiply, divide","Perform 16-bit arithmetic using direct addressing.",A86,`; ADD   [5200]=1234H, [5300]=4567H
+MOV AX,[5200]
+ADD AX,[5300]
+MOV [5400],AX
+INT A5
+
+; SUB   [6000]=4567H, [7000]=1234H
+MOV AX,[6000]
+SUB AX,[7000]
+MOV [8000],AX
+INT A5
+
+; MUL   [4000]=8844H, [5000]=2211H
+MOV DX,0000H
+MOV AX,[4000]
+MOV BX,[5000]
+MUL BX
+MOV [6000],AX
+MOV [7000],DX
+INT A5
+
+; DIV   [5100]=8855H, [5200]=2211H
+MOV DX,0000H
+MOV AX,[5100]
+MOV BX,[5200]
+DIV BX
+MOV [5300],AX
+MOV [5400],DX
+INT A5`,"ADD: [5400] = 579BH\nSUB: [8000] = 3333H\nMUL: [6000] = 1484H, [7000] = 1222H (12221484H)\nDIV: [5300] = 0004H, [5400] = 0011H","16-bit arithmetic performed in direct mode."),
+E("8086 trainer kit: 16-bit arithmetic","1(a). Indirect addressing: add, subtract, multiply, divide","Perform 16-bit arithmetic using indirect addressing (SI and DI).",A86,`; ADD   [5200H]=9578H, [5300H]=2234H
+; (for SUB, replace ADD with SUB)
+MOV SI,5200H
+MOV AX,[SI]
+MOV DI,5300H
+MOV BX,[DI]
+ADD AX,BX
+MOV SI,5400H
+MOV [SI],AX
+INT A5
+
+; MUL   [4000H]=8844H, [5000H]=2211H
+; (for DIV, replace MUL with DIV)
+MOV DX,0000H
+MOV SI,4000H
+MOV AX,[SI]
+MOV DI,5000H
+MOV BX,[DI]
+MUL BX
+MOV SI,6000H
+MOV [SI],AX
+MOV DI,7000H
+MOV [DI],DX
+INT A5`,"ADD: [5400H] = B7ACH\nSUB: [5400H] = 7344H\nMUL: [6000H] = 1484H, [7000H] = 1222H (12221484H)\nDIV with 8846H ÷ 1122H: quotient 0007H, remainder 1058H","16-bit arithmetic performed in indirect mode.","The manual prints quotient 0004H and remainder 0002H for the division example. Recalculating 8846H ÷ 1122H gives 0007H and 1058H. Please confirm with your faculty."),
+E("MASM programs","1(b). 16-bit addition and subtraction","Perform 16-bit arithmetic for the 8086 using MASM.",MA,`assume cs:code,ds:data
+data segment
+num1 dw 0015H
+num2 dw 0005H
+res1 dw ?
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov ax,num1
+mov bx,num2
+add ax,bx        ; use sub ax,bx for subtraction
+mov res1,ax
+mov ah,4ch
+int 21h
+code ends
+end start`,"num1 = 0015H, num2 = 0005H\nAddition: res1 = 001AH\nSubtraction: res1 = 0010H","16-bit addition and subtraction performed using MASM."),
+E("MASM programs","1(b). 16-bit multiplication","Write a program to multiply two 16-bit numbers.",MA,`assume cs:code,ds:data
+data segment
+num1 dw 2230H
+num2 dw 2111H
+res1 dw 00h
+res2 dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov ax,num1
+mov bx,num2
+mul bx
+mov res1,ax
+mov res2,dx
+mov ah,4ch
+int 21h
+code ends
+end start`,"num1 = 2230H, num2 = 2111H\nres1 = 7530H, res2 = 046AH\nProduct = 046A7530H","Multiplication performed using MASM.","The manual prints res1 = A350H and res2 = 048CH. Multiplying 2230H by 2111H gives 046A7530H, which is what is shown here."),
+E("MASM programs","1(b). 16-bit division","Write and execute a program to divide two 16-bit numbers.",MA,`assume cs:code,ds:data
+data segment
+ip1 dw 6697H
+ip2 dw 3231H
+quo dw 00h
+rem dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov dx,0000h
+mov ax,ip1
+div ip2
+mov quo,ax
+mov rem,dx
+mov ah,4ch
+int 21h
+code ends
+end start`,"ip1 = 6697H, ip2 = 3231H\nquo = 0002H, rem = 0235H","Division performed using MASM."),
+E("MASM programs","2. Sorting an array (ascending and descending)","Sort an array of 16-bit numbers in ascending and descending order using MASM.",MA,`assume cs:code,ds:data
+data segment
+list dw 0925h,0001h,0022h,1a23h,1324h,2222h
+count equ 06h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+lea si,list
+mov cx,06h
+mov bx,cx
+dec cx
+l3: mov di,si
+dec bx
+l2: inc di
+inc di
+mov ax,[si]
+cmp ax,[di]
+jc l1            ; use jnc l1 for descending order
+xchg ax,[di]
+mov [si],ax
+l1: loop l2
+inc si
+inc si
+mov cx,bx
+loop l3
+mov ah,4ch
+int 21h
+code ends
+end start`,"Input: 0925h, 0001h, 0022h, 1a23h, 1324h, 2222h\nAscending: 0001h, 0022h, 0925h, 1324h, 1a23h, 2222h\nDescending: 2222h, 1a23h, 1324h, 0925h, 0022h, 0001h","Program to arrange 16-bit numbers in ascending and descending order verified."),
+E("MASM programs","3. Searching for a character in a string","Write and execute a program to search for a character in a string.",MA,`assume cs:code,ds:data,es:extra
+data segment
+x db "character found in given string$"
+y db "character not found in given string$"
+data ends
+extra segment
+string1 db 12h,13h,20h,25h,21h
+count equ 05h
+num1 equ 35h
+extra ends
+code segment
+start: mov ax,data
+mov ds,ax
+mov ax,extra
+mov es,ax
+mov cl,count
+mov di,offset string1
+mov al,num1
+cld
+repne scasb
+jz l1
+mov dx,offset y
+mov ah,09h
+int 21h
+jmp l2
+l1: mov dx,offset x
+mov ah,09h
+int 21h
+l2: mov ah,4ch
+int 21h
+code ends
+end start`,"num1 = 35h: character not found in given string\nnum1 = 20h: character found in given string","Search for a character in a string performed."),
+E("MASM programs","4(a). String manipulation: block transfer","Write a program for block transfer of a string.",MA,`assume cs:code,ds:data,es:extra
+data segment
+string1 db 'empty vessels make much noise'
+strlen equ ($-string1)
+data ends
+extra segment
+string2 db 29h dup(00)
+extra ends
+code segment
+start: mov ax,data
+mov ds,ax
+mov ax,extra
+mov es,ax
+xor ax,ax
+cld
+mov si,offset string1
+mov di,offset string2
+mov cx,29
+rep movsb
+nop
+mov ah,4ch
+int 21h
+code ends
+end start`,"Data segment: 'empty vessels make much noise$'\nExtra segment: 'empty vessels make much noise$'","The message is transferred from the data segment to the extra segment."),
+E("MASM programs","4(b). String manipulation: deleting a word","Write a program to delete a word from a string.",MA,`assume ds:data,cs:code,es:extra
+data segment
+str1 db 'empty vessels make more noise $'
+strlen equ ($-str1)
+data ends
+extra segment
+str2 db strlen-5h dup(00)
+extra ends
+code segment
+start: mov ax,data
+mov ds,ax
+mov ax,extra
+mov es,ax
+xor ax,ax
+cld
+mov si,offset str1
+mov di,offset str2
+mov cx,19
+rep movsb
+mov si,24
+mov cx,06
+rep movsb
+nop
+mov ah,4ch
+int 21h
+code ends
+end start`,"Data segment: 'empty vessels make more noise $'\nExtra segment: 'empty vessels make noise $'","The word 'more' is deleted from the string and the result is stored in the extra segment."),
+E("MASM programs","4(c). String manipulation: inserting a word","Write a program to insert a word into a string.",MA,`assume cs:code,ds:data,es:extra
+data segment
+string1 db 'Honesty is the policy$'
+strlen equ ($-string1)
+data ends
+extra segment
+string2 db strlen-5 dup(0)
+extra ends
+code segment
+start: mov ax,data
+mov ds,ax
+mov ax,extra
+mov es,ax
+mov si,offset string1
+mov di,offset string2
+cld
+mov cx,15
+rep movsb
+add dl,05h
+back: mov ah,01h
+int 21h
+stos string2
+dec dl
+jnz back
+mov cx,08
+rep movsb
+mov ah,4ch
+int 21h
+code ends
+end start`,"Data segment: 'Honesty is the policy$'\nExtra segment: 'Honesty is the best policy$' (type 'best' when prompted)","The word 'best' is inserted into the given string."),
+E("MASM programs","4(d). String manipulation: comparing two strings","Write a program to compare two strings.",MA,`assume cs:code,ds:data,es:extra
+data segment
+string1 db 'book$'
+strlen equ ($-string1)
+x db 'strings are unequal$'
+y db 'strings are equal$'
+data ends
+extra segment
+string2 db 'book$'
+extra ends
+code segment
+start: mov ax,data
+mov ds,ax
+mov ax,extra
+mov es,ax
+mov si,offset string1
+mov di,offset string2
+cld
+mov cx,strlen
+rep cmpsb
+jz l1
+mov ah,09h
+mov dx,offset x
+int 21h
+jmp l2
+l1: mov ah,09h
+mov dx,offset y
+int 21h
+l2: nop
+mov ah,4ch
+int 21h
+code ends
+end start`,"string2 = 'book$': strings are equal\nstring2 = 'hook$': strings are unequal","String comparison verified."),
+E("Interfacing with the 8086 kit","5. Parallel communication using 8255","Perform parallel communication between two microprocessors using the 8255.","8086 trainer kit with power supply, PC, RS-232 cable, 8255 interfacing card. Software: HyperTerminal.",`MOV DX,8807H     ; control port: all ports as output
+MOV AL,80H
+OUT DX,AL
+L1: MOV DX,8801H ; send 33H to port A
+MOV AL,33H
+OUT DX,AL
+MOV DX,8803H     ; send AAH to port B
+MOV AL,0AAH
+OUT DX,AL
+MOV DX,8805H     ; send 9BH to port C
+MOV AL,9BH
+OUT DX,AL
+JMP L1`,"The LEDs of ports A, B and C on the 8255 card glow according to the data sent.","Parallel communication using the 8255 performed."),
+E("Interfacing with the 8086 kit","6. Serial communication using 8251","Perform serial communication between two microprocessors using the 8251.","8086 trainer kit with power supply, PC, RS-232 cable, 8251 interfacing card. Software: HyperTerminal.",null,"The LEDs of the 8251 card (data lines) glow according to the data typed on the keyboard. The same data is shown on the monitor as DATA xx.","Serial communication using the 8251 performed.",LONG),
+E("Interfacing with the 8086 kit","7. Stepper motor interface","Control a stepper motor in different modes.","PC, RS-232 cable, 26-pin and 50-pin FRC cables, power supply, 8086 trainer kit, stepper motor. Software: HyperTerminal.",`; Clockwise rotation
+CR55 EQU 8006H
+PORTA EQU 8000H
+ORG 0100H
+STRT: MOV CX,7500H   ; delay count
+MOV AL,80H           ; 8255 control word
+MOV DX,CR55
+OUT DX,AL
+MOV AL,00H
+MOV DX,PORTA
+OUT DX,AL
+AGAIN: MOV AL,06H    ; phase 1
+OUT DX,AL
+INT 0AAH             ; delay
+MOV AL,0CH           ; phase 2
+OUT DX,AL
+INT 0AAH
+MOV AL,09H           ; phase 3
+OUT DX,AL
+INT 0AAH
+MOV AL,03H           ; phase 4
+OUT DX,AL
+INT 0AAH
+JMP AGAIN
+
+; Anticlockwise: use phase codes 03H, 09H, 0CH, 06H in that order (CX = 8000H)`,"The stepper motor rotates clockwise and anticlockwise.","Running of the stepper motor in both modes observed."),
+E("Interfacing with the 8086 kit","14. Matrix keyboard interface","Interface a keyboard or matrix card with the 8086 trainer kit.","8086 trainer kit with power supply, PC, RS-232 cable, keyboard/matrix card. Software: Talk.",null,"Press any key on the keyboard/matrix card. The key number is shown on the display of the card.","Keyboard/matrix card interfaced with the 8086 trainer kit.",LONG),
+E("Interfacing with the 8086 kit","15. DMA controller 8237/8257","Interface a DMA controller (8237) card with the 8086 trainer kit and transfer data from memory to a port.","8086 trainer kit with power supply, PC, RS-232 cable, DMA controller card. Software: HyperTerminal.",null,"Data transfer from memory to port is observed.","DMA controller interfaced and data transfer from memory to port observed.",LONG),
+E("8051 microcontroller","8. Arithmetic, logical and bit manipulation instructions","Write programs using arithmetic, logical and bit manipulation instructions of the 8051.",K51,`; Arithmetic (A = 03H, B = 02H)
+MOV A,#03H
+MOV 0F0H,#02H     ; B register
+ADD A,0F0H        ; SUBB A,0F0H for subtraction
+RET               ; MUL AB and DIV AB work the same way
+
+; Logical
+MOV A,#45H
+ANL A,#0FEH
+MOV A,#32H
+ORL A,#45H
+MOV A,#45H
+XRL A,#69H
+MOV A,#32H
+SWAP A
+MOV A,#46H
+CPL A
+
+; Bit level
+SETB C
+SETB 10H
+ANL C,10H
+
+; Rotate
+MOV A,#85H
+RR A              ; also RL A, RRC A, RLC A
+RET`,"ADD: A = 05H   SUBB: A = 01H   MUL AB: A = 06H   DIV AB (3 ÷ 3): A = 01H\nANL 45H, FEH: A = 44H\nORL 32H, 45H: A = 77H\nXRL 45H, 69H: A = 2CH\nSWAP 32H: A = 23H\nCPL 46H: A = B9H\nANL C, bit: C = 1   ORL C, bit: C = 1   CLR C: C = 0   CPL C: C = 0\nRR 85H: C2H   RL 85H: 0BH   RRC 85H: 42H   RLC 85H: 0AH (carry = 0)","Arithmetic, logical and bit manipulation programs verified on the 8051 kit.","The manual prints 45H for ANL and 26H for XRL. Working these out by hand gives 44H and 2CH, which are shown here."),
+E("8051 microcontroller","9. Timer: 2 kHz square wave on P1.5","Verify the operation of the timer by generating a 2 kHz square wave on P1.5.","Personal computer. Software: "+KEIL,`ORG 0000H
+MOV TMOD,#01H
+L1: MOV TL0,#1AH
+MOV TH0,#0FFH
+SETB TR0
+L2: JNB TF0,L2
+CPL P1.5
+CLR TF0
+SJMP L1
+END`,"Required frequency 2 kHz: T = 0.5 ms, Ton = Toff = 250 µs\nMachine cycle = 11.0592 MHz ÷ 12 = 921.6 kHz, so one cycle = 1.085 µs\nCount = 250 ÷ 1.085 ≈ 230\nValue = 65536 − 230 = 65306 = FF1AH, so TH0 = FFH, TL0 = 1AH","Timer 0 mode 1 verified and a 2 kHz square wave generated on P1.5."),
+E("8051 microcontroller","10. Interrupt handling: 2.5 kHz square wave on P1.2","Verify interrupts by generating a 2.5 kHz square wave on P1.2.","Personal computer. Software: "+KEIL,`ORG 0000H
+LJMP MAIN
+ORG 000BH
+CPL P1.2
+RETI
+ORG 0030H
+MAIN: MOV TMOD,#02H
+MOV IE,#82H
+MOV TH0,#48H
+SETB TR0
+BACK: MOV P0,#'Y'
+MOV P2,#'N'
+SJMP BACK
+END`,"Required frequency 2.5 kHz: T = 0.4 ms, Ton = Toff = 200 µs\nCount = 200 ÷ 1.085 ≈ 184\nValue = 65536 − 184 = 65352 = FF48H, so TH0 = FFH, TL0 = 48H","A 2.5 kHz square wave is generated on P1.2 using the timer 0 interrupt."),
+E("8051 microcontroller","11. UART operation","Transmit the character 'A' using the 8051 UART.","Personal computer. Software: "+KEIL,`ORG 0000H
+MOV SCON,#50H
+MOV TMOD,#20H
+MOV TH1,#-6H
+SETB TR1
+MOV SBUF,#'A'
+L1: JNB TI,L1
+CLR TI
+CLR TR1
+END`,"The character 'A' is transmitted through the serial port.","The 8051 transmitted the character 'A' through the UART.","The manual says 2400 baud. With an 11.0592 MHz crystal, TH1 = −6 (FAH) gives 4800 baud. TH1 = −12 (F4H) gives 2400 baud."),
+E("8051 microcontroller","12. Communication between the 8051 kit and a PC","Establish communication between a PC and the 8051 trainer kit over RS-232 and perform arithmetic operations.","PC, RS-232 cable, power supply, 8051 trainer kit. Software: HyperTerminal.",`MOV A,#03H
+MOV 0F0H,#02H    ; B register
+ADD A,0F0H       ; SUBB A,0F0H, MUL AB, DIV AB for the other operations
+RET`,"ADD: A = 05H\nSUBB: A = 01H\nMUL AB: A = 06H\nDIV AB (3 ÷ 3): A = 01H","Communication between the PC and the 8051 kit established and arithmetic operations performed."),
+E("8051 microcontroller","13. LCD interface","Interface an LCD to the 8051 microcontroller.","8051 trainer kit with 8255 interface card and LCD.",null,"The LCD shows HELLO WO on the first line and RLD on the second line.","The string HELLO WORLD is displayed on the LCD.",LONG),
+E("ARM7","16. Arithmetic operations","Perform arithmetic operations using ARM7.","Software: Keil µVision 4",`AREA RESET,DATA,READONLY
+AREA PROGRAM,CODE,READONLY
+ENTRY
+MOV R1,#06
+MOV R2,#03
+ADD R3,R1,R2
+SUB R4,R1,R2
+RSBS R5,R1,R2
+MUL R6,R1,R2
+MLA R7,R1,R2,R3
+END`,"R3 = 09H\nR4 = 03H\nR5 = FFFFFFFDH (3 − 6 = −3)\nR6 = 12H\nR7 = 1BH","Arithmetic operations performed using ARM7.","The manual has no output listed. These values are worked out from the instructions."),
+E("ARM7","17. Blink LEDs (digital output)","Blink LEDs using ARM7.",ARM,`#include <LPC21xx.h>
+unsigned int delay;
+int main()
+{
+  PINSEL1 = 0x00000000;      // P0.16 to P0.31 as GPIO
+  IO0DIR  = 0x00FF0000;      // P0.16 to P0.23 as output
+  while(1)
+  {
+    IO0CLR = 0x00FF0000;     // LEDs on
+    for(delay=0; delay<500000; delay++);
+    IO0SET = 0x00FF0000;     // LEDs off
+    for(delay=0; delay<500000; delay++);
+  }
+}`,"The LEDs blink on and off.","Blinking of LEDs using the ARM7 kit observed."),
+E("ARM7","18. Display a message on an LCD","Display a message on an LCD using ARM7.",ARM,null,"The LCD shows WELCOME, on the first line and TO MPMC LAB on the second line.","The message is displayed on the LCD using ARM7.",LONG),
+E("ARM7","19. Seven segment display interface","Interface a seven segment display with ARM7.",ARM,null,"Each key press steps the display through 0 to F.","Seven segment display interfaced with ARM7.",LONG),
+E("Experiments beyond the syllabus","20. ASCII arithmetic operations","Perform ASCII arithmetic on two numbers using MASM.",MA,`assume cs:code,ds:data
+data segment
+num1 db '9'
+num2 db '6'
+res dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov al,num1
+mov bl,num2
+add al,bl        ; sub for subtraction
+aaa              ; aas for subtraction
+or ax,3030h
+mov res,ax
+mov ah,4ch
+int 21h
+code ends
+end start`,"Addition (9 + 6): res = 31H, 35H\nSubtraction (9 − 6): res = 30H, 33H\nMultiplication (09H × 06H, using AAM): res = 34H, 35H (54)\nDivision (09H ÷ 06H): quotient 00H, remainder 03H","ASCII arithmetic programs performed."),
+E("Experiments beyond the syllabus","21. Packed BCD to unpacked BCD","Convert a packed BCD number to unpacked BCD using MASM.",MA,`assume cs:code,ds:data
+data segment
+X db 56H
+Y dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov al,x
+mov dl,al
+and al,0f0h
+mov cl,04h
+ror al,cl
+mov bh,al
+and dl,0fh
+mov bl,dl
+mov y,bx
+mov ah,4ch
+int 21h
+code ends
+end start`,"X = 56H\nY = 06H, 05H (0506H)","Packed BCD converted to unpacked BCD.","In the manual this program is the same as experiment 22, with an extra OR 3030H instruction that converts to ASCII. It is removed here to give the unpacked result."),
+E("Experiments beyond the syllabus","22. Packed BCD to ASCII","Convert a packed BCD number to ASCII using MASM.",MA,`assume cs:code,ds:data
+data segment
+X db 56H
+Y dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov al,x
+mov dl,al
+and al,0f0h
+mov cl,04h
+ror al,cl
+mov bh,al
+and dl,0fh
+mov bl,dl
+or bx,3030h
+mov y,bx
+mov ah,4ch
+int 21h
+code ends
+end start`,"X = 56H\nY = 36H, 35H (ASCII '5' and '6')","Packed BCD converted to ASCII."),
+E("Experiments beyond the syllabus","23. Signed multiplication","Multiply two signed numbers using MASM.",MA,`assume cs:code,ds:data
+data segment
+num1 dw 2230h
+num2 dw 2100h
+res1 dw 00h
+res2 dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov ax,num1
+mov bx,num2
+imul bx
+mov res1,ax
+mov res2,dx
+mov ah,4ch
+int 21h
+code ends
+end start`,"num1 = 2230H, num2 = 2100H\nres1 = 3000H, res2 = 0468H\nProduct = 04683000H","Signed multiplication performed.","The manual leaves the input and output blank. These values are worked out from the program."),
+E("Experiments beyond the syllabus","24. Signed division","Divide two signed numbers using MASM.",MA,`assume cs:code,ds:data
+data segment
+ip1 dw 6543h
+ip2 dw 1231h
+rem dw 00h
+quo dw 00h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov dx,0000h
+mov ax,ip1
+mov bx,ip2
+idiv bx
+mov quo,ax
+mov rem,dx
+mov ah,4ch
+int 21h
+code ends
+end start`,"ip1 = 6543H, ip2 = 1231H\nquo = 0005H, rem = 0A4EH","Signed division performed.","The manual leaves the input and output blank. These values are worked out from the program."),
+E("Experiments beyond the syllabus","25. Multibyte addition","Perform multibyte addition using MASM.",MA,`assume cs:code,ds:data
+data segment
+num1 db 91h,25h,35h,22h,11h,75h,46h,86h
+num2 db 19h,45h,28h,12h,01h,57h,34h,92h
+num3 db 0ah dup(00)
+bytes equ 08h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov cx,bytes
+mov si,offset num1
+mov di,offset num2
+mov bx,offset num3
+clc
+l1: mov al,[si]
+adc al,[di]
+mov byte ptr[bx],al
+inc si
+inc di
+inc bx
+dec cx
+jnz l1
+jnc l2
+mov byte ptr[bx],01h
+l2: mov ah,4ch
+int 21h
+code ends
+end start`,"num3 = AAH, 6AH, 5DH, 34H, 12H, CCH, 7AH, 18H\nCarry = 1","Multibyte addition performed."),
+E("Experiments beyond the syllabus","26. Multibyte subtraction","Perform multibyte subtraction using MASM.",MA,`assume cs:code,ds:data
+data segment
+num1 db 91h,25h,35h,22h,11h,75h,46h,86h
+num2 db 19h,45h,28h,12h,01h,57h,34h,92h
+num3 db 0ah dup(00)
+bytes equ 08h
+data ends
+code segment
+start: mov ax,data
+mov ds,ax
+xor ax,ax
+mov cx,bytes
+mov si,offset num1
+mov di,offset num2
+mov bx,offset num3
+clc
+l1: mov al,[si]
+sbb al,[di]
+mov byte ptr[bx],al
+inc si
+inc di
+inc bx
+dec cx
+jnz l1
+jnb l2
+mov byte ptr[bx],01h
+l2: mov ah,4ch
+int 21h
+code ends
+end start`,"num3 = 78H, E0H, 0CH, 10H, 10H, 1EH, 12H, F4H\nBorrow = 1","Multibyte subtraction performed.","The manual leaves the output blank. These values are worked out from the program."),
+E("Experiments beyond the syllabus","27. Factorial (8051)","Find the factorial of a number with the 8051 trainer kit.","Power supply, keyboard, 8051 trainer kit.",`MOV A,#01H
+MOV R0,#05H
+CAL: MOV B,R0
+MUL AB
+DJNZ R0,CAL
+LCALL 0003H`,"Input: 5\nOutput: A = 78H = 120","Factorial found using the 8051 trainer kit.","The manual loads B only once and uses it as the counter, but MUL AB overwrites B. This version keeps the counter in R0 so that 5! comes out as 78H."),
+E("Experiments beyond the syllabus","28(a). Parallel port: walking LED (8051)","Write a program for a parallel port with the 8051.","PC, RS-232 cable, 26-pin and 50-pin FRC cables, power supply, 8051 trainer kit, NIFC-26 card.",`ORG 9000H
+RPT: MOV R7,#4H      ; lower 4 bits of port 1
+MOV A,#0H
+MOV P1,A
+LCALL DEL            ; delay of about 1 s
+MOV A,#1
+MOV P1,A
+LCALL DEL
+NXT_BIT: RL A        ; turn on next LED
+MOV P1,A
+LCALL DEL
+DJNZ R7,NXT_BIT
+JMP RPT`,"The LEDs on P1.0 to P1.3 light one after another.","Parallel port program performed.","The manual heads this program 'Reading on a parallel port', but it writes to P1."),
+E("Experiments beyond the syllabus","28(b). Parallel port: reading the upper nibble (8051)","Read a parallel port with the 8051.","PC, RS-232 cable, 26-pin and 50-pin FRC cables, power supply, 8051 trainer kit, NIFC-26 card.",`ORG 9000H
+MOV P1,#0F0H         ; upper nibble as input
+CONT_LP: MOV A,P1
+ANL A,#0F0H          ; keep upper nibble only
+MOV R6,A             ; R6 is shown by the monitor routine
+LCALL UPDDT
+JMP CONT_LP`,"The value on the upper four port lines is shown in the data field of the kit.","Parallel port reading performed.","The manual heads this program 'Writing on a parallel port', but it reads from P1.")
+]};
+LABS.unshift(MPMC);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(){try{return localStorage.getItem("tkr_roll")}catch(e){return null}},set(v){try{localStorage.setItem("tkr_roll",v)}catch(e){}},del(){try{localStorage.removeItem("tkr_roll")}catch(e){}}};
+let filter="All",query="";
+
+function signIn(){
+  const r=$("#roll").value.trim().toUpperCase(),p=$("#pw").value;
+  if(!/^[0-9]{2}[A-Z0-9]{8}$/.test(r)){$("#err").textContent="Enter a 10-character roll number, like 22K91A0512.";return}
+  if(p.length<4){$("#err").textContent="Password must be at least 4 characters.";return}
+  $("#err").textContent="";store.set(r);show(r);
+}
+function show(r){$("#loginView").hidden=true;$("#appView").hidden=false;$("#whoRoll").textContent=r;route()}
+function route(){
+  const h=location.hash.slice(1),m=h.match(/^lab(\d+)(?:-ex(\d+))?$/);
+  const lab=m&&LABS.find(l=>l.id==m[1]);
+  const hb=$("#hdrBack");
+  hb.hidden=!lab;
+  hb.onclick=()=>{location.hash=(m&&m[2])?"lab"+m[1]:""};
+  if(!lab)return home();
+  if(m[2]&&lab.ex[m[2]-1])return experiment(lab,+m[2]);
+  labPage(lab);
+}
+function home(){
+  $("#main").innerHTML="<div class='hello'><h2>Labs</h2><p>Open a lab to read its experiments and see the output.</p></div><div class='tools' id='tools'></div><div class='grid' id='grid'></div>";
+  $("#tools").innerHTML=["All",...Object.keys(DEPTS)].map(d=>"<button class='chip' type='button' data-d='"+d+"' aria-pressed='"+(filter===d)+"'>"+d+"</button>").join("")+"<input class='search' id='q' placeholder='Search labs' aria-label='Search labs' value='"+esc(query)+"'>";
+  $("#tools").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.d;home()});
+  $("#q").oninput=e=>{query=e.target.value;cards()};
+  cards();
+}
+function cards(){
+  const items=LABS.filter(l=>(filter==="All"||l.dept===filter)&&(l.name+l.dept).toLowerCase().includes(query.toLowerCase()));
+  $("#grid").innerHTML=items.length?items.map(l=>"<article class='lab'><button type='button' data-id='"+l.id+"'><div class='dept'>"+DEPTS[l.dept]+"</div><h3>"+esc(l.name)+"</h3><div class='meta'>"+l.ex.length+" experiments</div></button></article>").join(""):"<div class='empty'>No labs match. Clear the search or pick another department.</div>";
+  $("#grid").querySelectorAll("button").forEach(b=>b.onclick=()=>{location.hash="lab"+b.dataset.id});
+}
+function labPage(l){
+  let g="",h=l.ex[0].g?"":"<ol class='exlist'>";
+  l.ex.forEach((e,i)=>{
+    if(e.g&&e.g!==g){g=e.g;h+=(h?"</ol>":"")+"<h3 class='grp'>"+esc(g)+"</h3><ol class='exlist'>"}
+    h+="<li><button type='button' data-i='"+(i+1)+"'><span>"+esc(e.t)+"</span>"+(e.aim?"":"<span class='soon'>Output coming soon</span>")+"</button></li>";
+  });
+  $("#main").innerHTML="<button class='back' type='button' id='bk'>Back to all labs</button><div class='hello'><h2>"+esc(l.name)+"</h2><p>"+DEPTS[l.dept]+" · "+l.ex.length+" experiments</p></div>"+h+"</ol>";
+  $("#bk").onclick=()=>{location.hash=""};
+  $("#main").querySelectorAll(".exlist button").forEach(b=>b.onclick=()=>{location.hash="lab"+l.id+"-ex"+b.dataset.i});
+  window.scrollTo(0,0);
+}
+function experiment(l,i){
+  const e=l.ex[i-1];
+  const sec=(t,b)=>b?"<div class='sec'><h3>"+t+"</h3>"+b+"</div>":"";
+  const pre=(x,c)=>x?"<pre"+(c?" class='"+c+"'":"")+">"+esc(x)+"</pre>":"";
+  const nav="<button class='back' type='button' id='bk'>Back to "+esc(l.name)+"</button>";
+  const foot="<div class='tools' style='margin-top:32px'>"+(i>1?"<button class='btn ghost' type='button' id='pv'>← Previous</button>":"")+"<button class='btn ghost' type='button' id='bk2'>Back to lab</button>"+(i<l.ex.length?"<button class='btn' type='button' id='nx'>Next →</button>":"")+"</div>";
+  $("#main").innerHTML=nav+"<div class='hello'><h2>"+esc(e.t)+"</h2></div>"+(e.aim?
+    sec("Aim","<p>"+esc(e.aim)+"</p>")+sec("Apparatus and software",e.app&&"<p>"+esc(e.app)+"</p>")+sec("Program",pre(e.code))+sec("Input and output",pre(e.out,"out"))+sec("Result",e.res&&"<p>"+esc(e.res)+"</p>")+(e.note?"<div class='nt'><strong>Note:</strong> "+esc(e.note)+"</div>":"")
+    :"<div class='empty'>The aim, program and output for this experiment will be added soon.</div>")+foot;
+  const toLab=()=>{location.hash="lab"+l.id};
+  $("#bk").onclick=toLab;$("#bk2").onclick=toLab;
+  if($("#pv"))$("#pv").onclick=()=>{location.hash="lab"+l.id+"-ex"+(i-1)};
+  if($("#nx"))$("#nx").onclick=()=>{location.hash="lab"+l.id+"-ex"+(i+1)};
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>{if(!$("#appView").hidden)route()});
+$("#signIn").onclick=signIn;
+$("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")signIn()});
+$("#roll").addEventListener("keydown",e=>{if(e.key==="Enter")$("#pw").focus()});
+$("#signOut").onclick=()=>{store.del();$("#appView").hidden=true;$("#loginView").hidden=false;$("#pw").value="";location.hash=""};
+const saved=store.get();if(saved)show(saved);
+</script>
+</body>
+</html>
